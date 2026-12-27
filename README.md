@@ -2,7 +2,7 @@
 
 **Find which Python tests to run first after a Git change.**
 
-[![CI](https://github.com/yqhh123456-del/testtrail/actions/workflows/ci.yml/badge.svg?branch=auto%2Fovernight)](https://github.com/yqhh123456-del/testtrail/actions/workflows/ci.yml)
+[![CI](https://github.com/yqhh123456-del/testtrail/actions/workflows/ci.yml/badge.svg)](https://github.com/yqhh123456-del/testtrail/actions/workflows/ci.yml)
 
 [Usage guide](docs/usage.md) · [GitHub Action](docs/usage.md#use-the-github-action) · [Releases](https://github.com/yqhh123456-del/testtrail/releases) · [Report an issue](https://github.com/yqhh123456-del/testtrail/issues/new/choose)
 
