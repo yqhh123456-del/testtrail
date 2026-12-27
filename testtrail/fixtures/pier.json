@@ -1,0 +1,37 @@
+{
+  "base": {
+    "src/pier/__init__.py": "",
+    "src/pier/address.py": "def postal(code):\n    return code.replace(' ', '').upper()\n",
+    "src/pier/alerts.py": "def low_stock(count):\n    return count < 5\n",
+    "src/pier/catalog.py": "def sku(value):\n    return value.strip().upper()\n",
+    "src/pier/checkout.py": "from .quote import total\n\ndef charge(items, weight):\n    return {'charged': total(items, weight)}\n",
+    "src/pier/coupon.py": "def saving(price, percent):\n    return price * percent // 100\n",
+    "src/pier/currency.py": "def cents(dollars):\n    return round(dollars * 100)\n",
+    "src/pier/invoice.py": "def reference(number):\n    return f'INV-{number:05d}'\n",
+    "src/pier/loyalty.py": "def points(cents):\n    return cents // 100\n",
+    "src/pier/quote.py": "from .rates import shipping_fee\n\ndef total(items, weight):\n    return sum(items) + shipping_fee(weight)\n",
+    "src/pier/rates.py": "def shipping_fee(weight):\n    return 5 + 2 * weight\n",
+    "src/pier/returns.py": "def returnable(days):\n    return 0 <= days <= 30\n",
+    "src/pier/stock.py": "def available(held, count):\n    return max(0, count - held)\n",
+    "src/pier/warehouse.py": "def bin_code(aisle, slot):\n    return f'{aisle}-{slot:02d}'\n",
+    "src/pier/weights.py": "def grams(kg):\n    return round(kg * 1000)\n",
+    "tests/checkout/conftest.py": "import pytest\nfrom pier.quote import total\n\n@pytest.fixture\ndef sample_order():\n    return total([20], 0)\n",
+    "tests/checkout/test_checkout.py": "from pier.checkout import charge\n\ndef test_receipt():\n    assert charge([10], 0)['charged'] == 15\n",
+    "tests/checkout/test_returns.py": "from pier.returns import returnable\n\ndef test_receipt_can_be_returned(sample_order):\n    assert sample_order >= 20 and returnable(15)\n",
+    "tests/test_address.py": "from pier.address import postal\n\ndef test_postal():\n    assert postal('ab1 2cd') == 'AB12CD'\n",
+    "tests/test_alerts.py": "from pier.alerts import low_stock\n\ndef test_low_stock():\n    assert low_stock(4) == True\n",
+    "tests/test_catalog.py": "from pier.catalog import sku\n\ndef test_sku():\n    assert sku(' bin-a ') == 'BIN-A'\n",
+    "tests/test_coupon.py": "from pier.coupon import saving\n\ndef test_saving():\n    assert saving(200, 15) == 30\n",
+    "tests/test_currency.py": "from pier.currency import cents\n\ndef test_cents():\n    assert cents(12.99) == 1299\n",
+    "tests/test_invoice.py": "from pier.invoice import reference\n\ndef test_reference():\n    assert reference(42) == 'INV-00042'\n",
+    "tests/test_loyalty.py": "from pier.loyalty import points\n\ndef test_points():\n    assert points(4800) == 48\n",
+    "tests/test_quotes.py": "from pier.quote import total\n\ndef test_quote_includes_base_fee():\n    assert total([2, 3], 0) == 10\n",
+    "tests/test_rates.py": "from pier.rates import shipping_fee\n\ndef test_zero_weight():\n    assert shipping_fee(0) == 5\n",
+    "tests/test_stock.py": "from pier.stock import available\n\ndef test_available():\n    assert available(6, 20) == 14\n",
+    "tests/test_warehouse.py": "from pier.warehouse import bin_code\n\ndef test_bin_code():\n    assert bin_code('B', 4) == 'B-04'\n",
+    "tests/test_weights.py": "from pier.weights import grams\n\ndef test_grams():\n    assert grams(1.25) == 1250\n"
+  },
+  "head_overrides": {
+    "src/pier/rates.py": "def shipping_fee(weight):\n    return 7 + 2 * weight\n"
+  }
+}

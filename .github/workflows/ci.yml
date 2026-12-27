@@ -1,0 +1,48 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -B scripts/lint.py
+      - run: python -B -m unittest discover -s tests -v
+      - name: Smoke test the composite action
+        if: matrix.python == '3.10'
+        id: impact
+        uses: ./
+        with:
+          base: HEAD
+          head: HEAD
+      - name: Verify the action decision
+        if: matrix.python == '3.10'
+        env:
+          TESTTRAIL_DECISION: ${{ steps.impact.outputs.decision }}
+        run: test "$TESTTRAIL_DECISION" = none
+      - name: Analyze the pull request
+        if: matrix.python == '3.10' && github.event_name == 'pull_request'
+        id: pr-impact
+        uses: ./
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}
+      - name: Verify the pull request report
+        if: matrix.python == '3.10' && github.event_name == 'pull_request'
+        env:
+          REPORT: ${{ steps.pr-impact.outputs.report }}
+          TESTTRAIL_DECISION: ${{ steps.pr-impact.outputs.decision }}
+        run: python -c "import json, os; assert json.load(open(os.environ['REPORT'], encoding='utf-8'))['decision'] == os.environ['TESTTRAIL_DECISION']"

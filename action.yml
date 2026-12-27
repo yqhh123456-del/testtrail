@@ -1,0 +1,52 @@
+name: Testtrail
+description: Trace Python changes to test files and write an advisory impact report.
+inputs:
+  base:
+    description: Git commit, branch, or tag used as the baseline.
+    required: true
+  head:
+    description: Git commit, branch, or tag used as the target.
+    default: HEAD
+  merge-base:
+    description: Use the common ancestor as the comparison start.
+    default: 'true'
+  repository:
+    description: Path to the checkout inside the GitHub Actions workspace.
+    default: .
+  import-roots:
+    description: Optional additional Python import roots, one repository-relative path per line.
+    default: ''
+  test-globs:
+    description: Optional additional test globs, one per line.
+    default: ''
+  ignore:
+    description: Optional non-Python ignore globs, one per line.
+    default: ''
+  evidence:
+    description: Optional baseline evidence artifacts, one repository-relative path per line.
+    default: ''
+outputs:
+  decision:
+    description: selected, full, or none.
+    value: ${{ steps.report.outputs.decision }}
+  report:
+    description: Path to the JSON report on the runner.
+    value: ${{ steps.report.outputs.report }}
+  traced:
+    description: Number of test files with an explanation.
+    value: ${{ steps.report.outputs.traced }}
+runs:
+  using: composite
+  steps:
+    - id: report
+      shell: bash
+      env:
+        TESTTRAIL_BASE: ${{ inputs.base }}
+        TESTTRAIL_HEAD: ${{ inputs.head }}
+        TESTTRAIL_MERGE_BASE: ${{ inputs.merge-base }}
+        TESTTRAIL_REPOSITORY: ${{ inputs.repository }}
+        TESTTRAIL_ROOTS: ${{ inputs.import-roots }}
+        TESTTRAIL_TEST_GLOBS: ${{ inputs.test-globs }}
+        TESTTRAIL_IGNORE: ${{ inputs.ignore }}
+        TESTTRAIL_EVIDENCE: ${{ inputs.evidence }}
+      run: python -I -B "$GITHUB_ACTION_PATH/scripts/github_action.py"

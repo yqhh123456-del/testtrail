@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "testtrail"
+dynamic = ["version"]
+description = "Trace a Python Git diff to the tests it can reach."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Testtrail contributors"}]
+keywords = ["git", "python", "testing", "ci", "impact-analysis"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Programming Language :: Python :: 3",
+  "Topic :: Software Development :: Testing",
+]
+
+[project.optional-dependencies]
+pytest = ["pytest>=7"]
+evidence = ["pytest>=7", "pytest-cov>=4"]
+
+[project.scripts]
+testtrail = "testtrail.cli:main"
+
+[tool.setuptools]
+packages = ["testtrail"]
+
+[tool.setuptools.dynamic]
+version = {attr = "testtrail.__version__"}
+
+[tool.setuptools.package-data]
+testtrail = ["fixtures/*.json"]
